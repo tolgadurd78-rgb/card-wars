@@ -1092,6 +1092,7 @@ const mainMenu = document.getElementById('main-menu');
             }
 
             const cardCost = parseInt(card.getAttribute('data-cost'));
+            const effectiveCost = isCharacterCard(card) && !hasPlacedCharacterCard() ? 0 : cardCost;
             const cardImg = card.getAttribute('data-img');
             const cardAtk = card.getAttribute('data-atk');
             const cardName = card.getAttribute('data-name');
@@ -1101,12 +1102,12 @@ const mainMenu = document.getElementById('main-menu');
             const cardColorA = card.style.getPropertyValue('--card-a') || "#34495e";
             const cardColorB = card.style.getPropertyValue('--card-b') || "#1a252f";
 
-            if (currentMana < cardCost) {
+            if (currentMana < effectiveCost) {
                 alert("Yeterli Buyu Puanin yok!");
                 return false;
             }
 
-            currentMana -= cardCost;
+            currentMana -= effectiveCost;
             updateManaDisplay();
             const cardData = { name: cardName, img: cardImg, atk: cardAtk, hp: cardHp, ability: cardAbility, special: cardSpecial, colorA: cardColorA, colorB: cardColorB };
             renderSlotCard(slot, cardData, false);
@@ -1144,6 +1145,10 @@ const mainMenu = document.getElementById('main-menu');
                 const special = slot.getAttribute('data-special');
                 return !!characterDefs[special];
             });
+        }
+
+        function isCharacterCard(card) {
+            return !!characterDefs[card.getAttribute('data-special') || ""];
         }
 
         battleBtn.addEventListener('click', function() {

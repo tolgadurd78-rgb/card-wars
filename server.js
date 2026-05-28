@@ -96,10 +96,14 @@ function sendStatic(req, res) {
       ".jpeg": "image/jpeg",
       ".mp3": "audio/mpeg"
     };
+    const staticAssetExts = new Set([".png", ".jpg", ".jpeg", ".svg", ".mp3"]);
+    const cacheControl = staticAssetExts.has(ext)
+      ? "public, max-age=604800"
+      : "no-cache";
 
     res.writeHead(200, {
       "Content-Type": types[ext] || "application/octet-stream",
-      "Cache-Control": "no-store"
+      "Cache-Control": cacheControl
     });
     res.end(data);
   });

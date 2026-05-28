@@ -1,7 +1,6 @@
-const CACHE_NAME = "card-wars-v1";
+const CACHE_NAME = "card-wars-v2";
 const APP_SHELL = [
   "/",
-  "/index.html",
   "/styles.css",
   "/app.js",
   "/manifest.webmanifest"
@@ -10,7 +9,9 @@ const APP_SHELL = [
 self.addEventListener("install", function(event) {
   event.waitUntil(
     caches.open(CACHE_NAME).then(function(cache) {
-      return cache.addAll(APP_SHELL);
+      return Promise.allSettled(APP_SHELL.map(function(url) {
+        return cache.add(url);
+      }));
     })
   );
   self.skipWaiting();
@@ -32,11 +33,33 @@ self.addEventListener("activate", function(event) {
 self.addEventListener("fetch", function(event) {
   if (event.request.method !== "GET") return;
 
+  const request = event.request;
+  const url = new URL(request.url);
+
+  if (request.mode === "navigate") {
+    event.respondWith(
+      fetch(request).catch(function() {
+        return caches.match("/");
+      })
+    );
+    return;
+  }
+
+  if (url.origin !== location.origin) return;
+
   event.respondWith(
-    fetch(event.request).catch(function() {
-      return caches.match(event.request).then(function(cached) {
-        return cached || caches.match("/");
+    caches.match(request).then(function(cached) {
+      const networkFetch = fetch(request).then(function(response) {
+        if (response && response.ok) {
+          caches.open(CACHE_NAME).then(function(cache) {
+            cache.put(request, response.clone());
+          });
+        }
+
+        return response;
       });
+
+      return cached || networkFetch;
     })
   );
 });
