@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: card-wars-fan-game
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthz
+    autoDeploy: true

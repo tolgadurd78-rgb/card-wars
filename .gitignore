@@ -1,0 +1,10 @@
+node_modules/
+*.log
+card-wars-*-verify.png
+card-wars-preview.png
+card-wars-room-link.png
+card-wars-profile-visuals.png
+card-wars-real-character-pngs.png
+card-wars-clean-character-pngs.png
+card-wars-clean-ice-cinnamon.png
+index.before-character-update.html

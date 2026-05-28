@@ -1,0 +1,229 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#17212b">
+    <title>Card Wars - Oyun</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="manifest" href="manifest.webmanifest">
+</head>
+<body>
+    <div id="main-menu">
+        <div class="menu-topbar">
+            <button class="profile-summary" id="btn-profile-summary" title="Profil">
+                <strong id="profile-name-display">Profil yok</strong>
+                <span id="profile-xp-display">Karakter ve seviye sec</span>
+            </button>
+            <div class="menu-actions">
+                <button class="icon-menu-btn" id="btn-settings" title="Ayarlar">⚙</button>
+            </div>
+        </div>
+        <div class="logo-text">CARD<br><span>WARS</span></div>
+        <div class="menu-btn primary" id="btn-single">Tek Oyuncu (BMO)</div>
+        <div class="menu-btn" id="btn-multi">Coklu Oyuncu</div>
+        <div class="menu-btn" id="btn-friend">Arkadasinla Oyna</div>
+    </div>
+
+    <div id="profile-panel" class="panel-overlay">
+        <div class="menu-panel">
+            <div class="panel-head">
+                <h2>Profil ve Karakter</h2>
+                <button class="panel-close" id="btn-close-profile">X</button>
+            </div>
+            <div class="profile-form">
+                <input id="profile-name-input" maxlength="18" placeholder="Oyuncu adi">
+                <button class="small-btn" id="btn-save-profile">KAYDET</button>
+            </div>
+            <div class="profile-status" id="profile-save-status"></div>
+            <div class="character-grid" id="character-grid"></div>
+        </div>
+    </div>
+
+    <div id="settings-panel" class="panel-overlay">
+        <div class="menu-panel">
+            <div class="panel-head">
+                <h2>Ayarlar</h2>
+                <button class="panel-close" id="btn-close-settings">X</button>
+            </div>
+            <div class="settings-row">
+                <label for="sound-toggle">Ses</label>
+                <input id="sound-toggle" type="checkbox" checked>
+            </div>
+            <div class="settings-row">
+                <label for="music-toggle">Muzik</label>
+                <input id="music-toggle" type="checkbox" checked>
+            </div>
+            <div class="settings-row">
+                <label for="volume-range">Ses seviyesi</label>
+                <input id="volume-range" type="range" min="0" max="100" value="45">
+            </div>
+            <div class="settings-row">
+                <label for="music-volume-range">Muzik seviyesi</label>
+                <input id="music-volume-range" type="range" min="0" max="100" value="35">
+            </div>
+            <button class="small-btn secondary" id="btn-reset-profile">Profili Sifirla</button>
+        </div>
+    </div>
+
+    <div id="lobby-screen">
+        <div id="lobby-title">BEKLENIYOR...</div>
+        <div id="lobby-content"></div>
+        <button id="btn-cancel-lobby">Iptal Et ve Geri Don</button>
+    </div>
+
+    <div id="turn-banner">BIOMLARINI YERLESTIR</div>
+
+    <div id="wheel-overlay">
+        <div id="wheel-title">SALDIRI! DOKUN!</div>
+        <div id="wheel-bar"><div id="wheel-needle"></div></div>
+    </div>
+    <div id="result-text">MUKEMMEL!</div>
+    <div id="card-tooltip"></div>
+
+    <div id="header" class="game-ui">
+        <div class="hero-panel">
+            <div class="hero-avatar" id="player-avatar-pic" style="background-image: url('finn.png');">Finn</div>
+            <div class="name-tag" id="player-name-text">Finn</div>
+            <div class="stats">
+                <div class="hp" id="player-hp">HP: 15</div>
+                <div class="mana" id="mana-display">Buyu: 3/5</div>
+            </div>
+        </div>
+
+        <div class="match-actions">
+            <div class="vs-text" id="battle-btn">SAVAS!</div>
+            <button class="leave-match-btn" id="btn-leave-match">MACTAN AYRIL</button>
+        </div>
+
+        <div class="hero-panel opponent-panel">
+            <div class="hero-avatar opponent-avatar" id="opponent-avatar-pic" style="background-image: none; background-color: #1abc9c;">BMO</div>
+            <div class="name-tag" id="opponent-name-text">BMO</div>
+            <div class="stats">
+                <div class="hp" id="enemy-hp">HP: 20</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="board" class="game-ui">
+        <div class="lane"><div class="landscape enemy-landscape" data-biome="none"><div class="card-slot enemy-slot" data-atk="0">Rakip</div></div><div class="landscape player-landscape" data-biome="none"><div class="card-slot player-slot" data-atk="0">Bos</div></div></div>
+        <div class="lane"><div class="landscape enemy-landscape" data-biome="none"><div class="card-slot enemy-slot" data-atk="0">Rakip</div></div><div class="landscape player-landscape" data-biome="none"><div class="card-slot player-slot" data-atk="0">Bos</div></div></div>
+        <div class="lane"><div class="landscape enemy-landscape" data-biome="none"><div class="card-slot enemy-slot" data-atk="0">Rakip</div></div><div class="landscape player-landscape" data-biome="none"><div class="card-slot player-slot" data-atk="0">Bos</div></div></div>
+        <div class="lane"><div class="landscape enemy-landscape" data-biome="none"><div class="card-slot enemy-slot" data-atk="0">Rakip</div></div><div class="landscape player-landscape" data-biome="none"><div class="card-slot player-slot" data-atk="0">Bos</div></div></div>
+    </div>
+
+    <div id="biome-hand" class="game-ui hand-container">
+        <div class="biome-card" draggable="true" data-biome="cornfield" data-color="#f1c40f" data-img="assets/biomes/cornfield-card.png" style="background-image: linear-gradient(rgba(0,0,0,0.05), rgba(0,0,0,0.28)), url('assets/biomes/cornfield-card.png');">Misir<br>Tarlasi</div>
+        <div class="biome-card" draggable="true" data-biome="swamp" data-color="#8e44ad" data-img="assets/biomes/swamp-card.png" style="background-image: linear-gradient(rgba(0,0,0,0.05), rgba(0,0,0,0.35)), url('assets/biomes/swamp-card.png');">Bataklik</div>
+        <div class="biome-card" draggable="true" data-biome="blue-plains" data-color="#2980b9" data-img="assets/biomes/blue-plains-card.png" style="background-image: linear-gradient(rgba(0,0,0,0.05), rgba(0,0,0,0.35)), url('assets/biomes/blue-plains-card.png');">Mavi<br>Ova</div>
+        <div class="biome-card" draggable="true" data-biome="sandlands" data-color="#e67e22" data-img="assets/biomes/sandlands-card.png" style="background-image: linear-gradient(rgba(0,0,0,0.05), rgba(0,0,0,0.35)), url('assets/biomes/sandlands-card.png');">Kum<br>Diyari</div>
+        <button class="setup-start-btn" id="btn-start-battle" disabled>TAMAM</button>
+    </div>
+
+    <div id="card-hand" class="game-ui hand-container">
+        <div class="card character-card full-art" draggable="true" data-cost="2" data-req-biome="any" data-name="Finn" data-hp="10" data-atk="3" data-ability="Kilic Hamlesi: saldiri hasarina +1 ekler." data-special="finn" data-mark="FN" data-img="assets/characters/finn.png" style="--card-a:#2f80ed; --card-b:#f2c94c; background-image: url('assets/characters/finn.png');">
+            <div class="biome-badge">KAHRAMAN</div>
+            <div class="cost">2</div>
+            <div class="atk-def"><span>Guc: 3</span><span>Can: 10</span></div>
+        </div>
+        <div class="card character-card full-art" draggable="true" data-cost="2" data-req-biome="any" data-name="Jake" data-hp="14" data-atk="2" data-ability="Esnek Kalkan: rakip saldirisini 1 azaltir." data-special="jake" data-mark="JK" data-img="assets/characters/jake.png" style="--card-a:#f2994a; --card-b:#f2c94c; background-image: url('assets/characters/jake.png');">
+            <div class="biome-badge">ESNEK</div>
+            <div class="cost">2</div>
+            <div class="atk-def"><span>Guc: 2</span><span>Can: 14</span></div>
+        </div>
+        <div class="card character-card full-art" draggable="true" data-cost="1" data-req-biome="any" data-name="BMO" data-hp="8" data-atk="1" data-ability="Piksel Destegi: koyulunca +1 Buyu verir." data-special="bmo" data-mark="BMO" data-img="assets/characters/bmo.png" style="--card-a:#16a085; --card-b:#81ecec; background-image: url('assets/characters/bmo.png');">
+            <div class="biome-badge">TEKNO</div>
+            <div class="cost">1</div>
+            <div class="atk-def"><span>Guc: 1</span><span>Can: 8</span></div>
+        </div>
+        <div class="card character-card full-art" draggable="true" data-cost="2" data-req-biome="any" data-name="Sakiz Prenses" data-hp="11" data-atk="1" data-ability="Bilimsel Tedavi: koyulunca kahramani 2 Can iyilestirir." data-special="bubblegum" data-mark="PB" data-img="assets/characters/bubblegum.png" style="--card-a:#e84393; --card-b:#fd79a8; background-image: url('assets/characters/bubblegum.png');">
+            <div class="biome-badge">BILIM</div>
+            <div class="cost">2</div>
+            <div class="atk-def"><span>Guc: 1</span><span>Can: 11</span></div>
+        </div>
+        <div class="card character-card full-art" draggable="true" data-cost="3" data-req-biome="any" data-name="Buz Krali" data-hp="9" data-atk="2" data-ability="Buz Buyusu: rakip saldirisini 2 azaltir." data-special="iceking" data-mark="ICE" data-img="assets/characters/iceking-clean.png" style="--card-a:#0984e3; --card-b:#dff9fb; background-image: url('assets/characters/iceking-clean.png');">
+            <div class="biome-badge">BUZ</div>
+            <div class="cost">3</div>
+            <div class="atk-def"><span>Guc: 2</span><span>Can: 9</span></div>
+        </div>
+        <div class="card character-card full-art" draggable="true" data-cost="1" data-req-biome="any" data-name="Seker Adam" data-hp="12" data-atk="1" data-ability="Nane Sirlari: saldiriya +1 ekler, savunmada 1 hasar azaltir." data-special="peppermint" data-mark="PU" data-img="assets/characters/peppermint-clean.png" style="--card-a:#e74c3c; --card-b:#ffffff; background-image: url('assets/characters/peppermint-clean.png');">
+            <div class="biome-badge">NANE</div>
+            <div class="cost">1</div>
+            <div class="atk-def"><span>Guc: 1</span><span>Can: 12</span></div>
+        </div>
+        <div class="card full-art" draggable="true" data-cost="1" data-req-biome="cornfield" data-name="Corn Dog" data-img="assets/cards/corn-dog-board.png" data-atk="1" style="background-image: url('assets/cards/corn-dog-card.png');">
+            <div class="biome-badge">MISIR</div>
+            <div class="cost">1</div>
+            <div class="atk-def"><span>Guc: 1</span><span>Can: 12</span></div>
+        </div>
+        <div class="card full-art" draggable="true" data-cost="2" data-req-biome="cornfield" data-name="Domuz" data-img="domuzv2.jpg" data-atk="2" style="background-image: url('domuz.jpg');">
+            <div class="biome-badge">MISIR</div>
+            <div class="cost">2</div>
+            <div class="atk-def"><span>Guc: 2</span><span>Can: 4</span></div>
+        </div>
+        <div class="card full-art" draggable="true" data-cost="1" data-req-biome="cornfield" data-name="Corn Ronin" data-img="assets/cards/corn-ronin-board.png" data-atk="1" style="background-image: url('assets/cards/corn-ronin-card.png');">
+            <div class="biome-badge">MISIR</div>
+            <div class="cost">1</div>
+            <div class="atk-def"><span>Guc: 1</span><span>Can: 6</span></div>
+        </div>
+        <div class="card full-art" draggable="true" data-cost="2" data-req-biome="cornfield" data-name="Field Reaper" data-img="assets/cards/field-reaper-board.png" data-atk="1" style="background-image: url('assets/cards/field-reaper-card.png');">
+            <div class="biome-badge">MISIR</div>
+            <div class="cost">2</div>
+            <div class="atk-def"><span>Guc: 1</span><span>Can: 4</span></div>
+        </div>
+        <div class="card full-art" draggable="true" data-cost="1" data-req-biome="swamp" data-name="The Sludger" data-img="assets/cards/the-sludger-board.png" data-atk="1" style="background-image: url('assets/cards/the-sludger-card.png');">
+            <div class="biome-badge">BATAKLIK</div>
+            <div class="cost">1</div>
+            <div class="atk-def"><span>Guc: 1</span><span>Can: 8</span></div>
+        </div>
+        <div class="card full-art" draggable="true" data-cost="1" data-req-biome="swamp" data-name="Extraordinary Spider" data-img="assets/cards/extraordinary-spider-board.png" data-atk="1" style="background-image: url('assets/cards/extraordinary-spider-card.png');">
+            <div class="biome-badge">BATAKLIK</div>
+            <div class="cost">1</div>
+            <div class="atk-def"><span>Guc: 1</span><span>Can: 7</span></div>
+        </div>
+        <div class="card full-art" draggable="true" data-cost="1" data-req-biome="blue-plains" data-name="Blue Slimey" data-img="assets/cards/blue-slimey-board.png" data-atk="2" style="background-image: url('assets/cards/blue-slimey-card.png');">
+            <div class="biome-badge">MAVI</div>
+            <div class="cost">1</div>
+            <div class="atk-def"><span>Guc: 2</span><span>Can: 6</span></div>
+        </div>
+        <div class="card full-art" draggable="true" data-cost="2" data-req-biome="blue-plains" data-name="Blue Ogre" data-img="assets/cards/blue-ogre-board.png" data-atk="2" style="background-image: url('assets/cards/blue-ogre-card.png');">
+            <div class="biome-badge">MAVI</div>
+            <div class="cost">2</div>
+            <div class="atk-def"><span>Guc: 2</span><span>Can: 3</span></div>
+        </div>
+        <div class="card full-art" draggable="true" data-cost="1" data-req-biome="blue-plains" data-name="Ancient Scholar" data-img="assets/cards/ancient-scholar-board.png" data-atk="1" style="background-image: url('assets/cards/ancient-scholar-card.png');">
+            <div class="biome-badge">MAVI</div>
+            <div class="cost">1</div>
+            <div class="atk-def"><span>Guc: 1</span><span>Can: 7</span></div>
+        </div>
+        <div class="card full-art" draggable="true" data-cost="2" data-req-biome="blue-plains" data-name="Paladim" data-img="assets/cards/paladim-board.png" data-atk="3" style="background-image: url('assets/cards/paladim-card.png');">
+            <div class="biome-badge">MAVI</div>
+            <div class="cost">2</div>
+            <div class="atk-def"><span>Guc: 3</span><span>Can: 7</span></div>
+        </div>
+        <div class="card full-art" draggable="true" data-cost="1" data-req-biome="sandlands" data-name="SandWitch" data-img="assets/cards/sandwitch-board.png" data-atk="1" style="background-image: url('assets/cards/sandwitch-card.png');">
+            <div class="biome-badge">KUM</div>
+            <div class="cost">1</div>
+            <div class="atk-def"><span>Guc: 1</span><span>Can: 12</span></div>
+        </div>
+        <div class="card full-art" draggable="true" data-cost="2" data-req-biome="sandlands" data-name="Wall of Sand" data-img="assets/cards/wall-of-sand-board.png" data-atk="1" style="background-image: url('assets/cards/wall-of-sand-card.png');">
+            <div class="biome-badge">KUM</div>
+            <div class="cost">2</div>
+            <div class="atk-def"><span>Guc: 1</span><span>Can: 12</span></div>
+        </div>
+        <div class="card full-art" draggable="true" data-cost="2" data-req-biome="sandlands" data-name="Shark" data-img="assets/cards/shark-board.png" data-atk="2" style="background-image: url('assets/cards/shark-card.png');">
+            <div class="biome-badge">KUM</div>
+            <div class="cost">2</div>
+            <div class="atk-def"><span>Guc: 2</span><span>Can: 10</span></div>
+        </div>
+        <div class="card full-art" draggable="true" data-cost="1" data-req-biome="sandlands" data-name="Sand Knights" data-img="assets/cards/sand-knights-board.png" data-atk="1" style="background-image: url('assets/cards/sand-knights-card.png');">
+            <div class="biome-badge">KUM</div>
+            <div class="cost">1</div>
+            <div class="atk-def"><span>Guc: 1</span><span>Can: 8</span></div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
+
