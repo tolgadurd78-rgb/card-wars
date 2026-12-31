@@ -3,20 +3,20 @@ package com.masamodu.probe;
 import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
-import android.content.ComponentName;
-import android.content.ServiceConnection;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.hardware.display.DisplayManager;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.IBinder;
 import android.view.Display;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.lang.reflect.Method;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -31,22 +31,7 @@ public class MainActivity extends Activity {
 
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private TextView log;
-    private volatile IShell shell;
-    private Shizuku.UserServiceArgs args;
-
-    private final ServiceConnection connection = new ServiceConnection() {
-        @Override
-        public void onServiceConnected(ComponentName name, IBinder binder) {
-            shell = IShell.Stub.asInterface(binder);
-            say("Shizuku bağlandı.");
-        }
-
-        @Override
-        public void onServiceDisconnected(ComponentName name) {
-            shell = null;
-            say("Shizuku bağlantısı koptu.");
-        }
-    };
+    private volatile boolean ready;
 
     private final Shizuku.OnRequestPermissionResultListener permission = (code, result) -> {
         if (result == PackageManager.PERMISSION_GRANTED) bind();
@@ -79,15 +64,12 @@ public class MainActivity extends Activity {
         say("Cihaz: " + Build.MANUFACTURER + " " + Build.MODEL
                 + "\nAndroid: " + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")"
                 + "\nSürüm: " + Build.DISPLAY);
-        args = new Shizuku.UserServiceArgs(new ComponentName(this, ShellService.class))
-                .daemon(false).processNameSuffix("shell").version(1);
         Shizuku.addRequestPermissionResultListener(permission);
     }
 
     @Override
     protected void onDestroy() {
         Shizuku.removeRequestPermissionResultListener(permission);
-        if (shell != null) Shizuku.unbindUserService(args, connection, true);
         worker.shutdown();
         super.onDestroy();
     }
@@ -126,16 +108,32 @@ public class MainActivity extends Activity {
     }
 
     private void bind() {
-        say("Servis başlatılıyor...");
-        try {
-            Shizuku.bindUserService(args, connection);
-        } catch (Exception e) {
-            say("HATA: " + e);
-            return;
+        say("Komut çalıştırma deneniyor...");
+        worker.execute(() -> {
+            try {
+                String out = exec("id");
+                ready = out.contains("uid=");
+                say((ready ? "Shizuku bağlandı: " : "Bağlanamadı: ") + out);
+            } catch (Exception e) {
+                say("HATA: " + e + (e.getCause() != null ? "\n" + e.getCause() : ""));
+            }
+        });
+    }
+
+    /** Runs a command in the Shizuku server, without starting a separate user service. */
+    private String exec(String command) throws Exception {
+        Method newProcess = Shizuku.class.getDeclaredMethod(
+                "newProcess", String[].class, String[].class, String.class);
+        newProcess.setAccessible(true);
+        Process p = (Process) newProcess.invoke(null,
+                new String[]{"sh", "-c", "{ " + command + "; } 2>&1"}, null, null);
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        try (InputStream in = p.getInputStream()) {
+            byte[] buf = new byte[4096];
+            for (int n; (n = in.read(buf)) > 0; ) out.write(buf, 0, n);
         }
-        getWindow().getDecorView().postDelayed(() -> {
-            if (shell == null) say("8 saniyede bağlanamadı. Raporu kopyalayıp gönderin.");
-        }, 8000);
+        int code = p.waitFor();
+        return out.toString("UTF-8").trim() + (code == 0 ? "" : " [kod " + code + "]");
     }
 
     private interface Task {
@@ -143,7 +141,7 @@ public class MainActivity extends Activity {
     }
 
     private void run(Task task) {
-        if (shell == null) {
+        if (!ready) {
             say("Önce 1. düğmeye basın.");
             return;
         }
@@ -157,7 +155,7 @@ public class MainActivity extends Activity {
     }
 
     private String sh(String command) throws Exception {
-        String out = shell.exec(command);
+        String out = exec(command);
         say("$ " + command + (out.isEmpty() ? "" : "\n" + out));
         return out;
     }
@@ -167,7 +165,7 @@ public class MainActivity extends Activity {
         for (String flag : FLAGS) {
             // Remember the value from before the first change only.
             if (!old.contains(flag)) {
-                old.edit().putString(flag, shell.exec("settings get global " + flag)).apply();
+                old.edit().putString(flag, exec("settings get global " + flag)).apply();
             }
             sh("settings put global " + flag + " 1");
         }
