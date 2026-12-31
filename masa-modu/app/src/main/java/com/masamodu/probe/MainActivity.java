@@ -5,10 +5,8 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
-import android.hardware.display.DisplayManager;
 import android.os.Build;
 import android.os.Bundle;
-import android.view.Display;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -46,10 +44,9 @@ public class MainActivity extends Activity {
         root.setFitsSystemWindows(true);
         button(root, "1. Shizuku'ya bağlan", this::connect);
         button(root, "2. Masaüstü ayarlarını aç", () -> run(this::enableFlags));
-        button(root, "3. Sanal ikinci ekran oluştur", () -> run(() ->
-                sh("settings put global overlay_display_devices 1280x720/160")));
-        button(root, "4. İkinci ekranda pencere aç", () -> run(this::openWindows));
-        button(root, "5. Temizle (eski haline döndür)", () -> run(this::restore));
+        button(root, "3. Güvenilir sanal ekranda pencere aç", () -> run(() ->
+                sh("CLASSPATH='" + getPackageCodePath() + "' app_process / " + VdProbe.class.getName())));
+        button(root, "4. Temizle (eski haline döndür)", () -> run(this::restore));
         button(root, "Raporu kopyala", () -> {
             getSystemService(ClipboardManager.class)
                     .setPrimaryClip(ClipData.newPlainText("rapor", log.getText()));
@@ -182,22 +179,5 @@ public class MainActivity extends Activity {
             else sh("settings delete global " + flag);
         }
         old.edit().clear().apply();
-    }
-
-    private void openWindows() throws Exception {
-        int id = -1;
-        for (Display d : getSystemService(DisplayManager.class).getDisplays()) {
-            say("Ekran " + d.getDisplayId() + ": " + d.getName());
-            if (d.getDisplayId() != Display.DEFAULT_DISPLAY) id = d.getDisplayId();
-        }
-        if (id < 0) {
-            say("İkinci ekran yok. Önce 3. düğmeye basın.");
-            return;
-        }
-        String start = "am start --display " + id + " --windowingMode 5 -f 0x18000000 ";
-        sh(start + "-a android.settings.SETTINGS");
-        sh(start + "-a android.intent.action.VIEW -d https://example.com");
-        Thread.sleep(2000);
-        sh("dumpsys activity activities | grep -E 'Display #|mWindowingMode=|mBounds=|ResumedActivity' | head -60");
     }
 }
