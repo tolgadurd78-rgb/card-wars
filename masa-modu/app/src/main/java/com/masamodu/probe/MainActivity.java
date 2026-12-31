@@ -106,15 +106,36 @@ public class MainActivity extends Activity {
     private void connect() {
         if (!Shizuku.pingBinder()) {
             say("Shizuku çalışmıyor. Shizuku uygulamasından başlatın.");
-        } else if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) {
-            Shizuku.requestPermission(1);
-        } else {
-            bind();
+            return;
+        }
+        try {
+            boolean granted = Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED;
+            say("Shizuku sunucu sürümü: " + Shizuku.getVersion() + "." + Shizuku.getServerPatchVersion()
+                    + ", uid " + Shizuku.getUid() + ", izin: " + (granted ? "var" : "yok"));
+            if (granted) {
+                bind();
+            } else if (Shizuku.shouldShowRequestPermissionRationale()) {
+                say("İzin daha önce reddedilmiş. Shizuku > Yetkilendirilmiş uygulamalar'dan açın.");
+            } else {
+                say("İzin isteniyor. Pencere çıkmazsa Shizuku > Yetkilendirilmiş uygulamalar'dan açın.");
+                Shizuku.requestPermission(1);
+            }
+        } catch (Exception e) {
+            say("HATA: " + e);
         }
     }
 
     private void bind() {
-        Shizuku.bindUserService(args, connection);
+        say("Servis başlatılıyor...");
+        try {
+            Shizuku.bindUserService(args, connection);
+        } catch (Exception e) {
+            say("HATA: " + e);
+            return;
+        }
+        getWindow().getDecorView().postDelayed(() -> {
+            if (shell == null) say("8 saniyede bağlanamadı. Raporu kopyalayıp gönderin.");
+        }, 8000);
     }
 
     private interface Task {
