@@ -14,7 +14,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name=".DesktopActivity" android:screenOrientation="sensorLandscape"
+        <activity android:name=".DesktopActivity" android:exported="true" android:screenOrientation="sensorLandscape"
             android:taskAffinity="com.masamodu.desktop"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|density|keyboard|keyboardHidden" />
         <provider android:name="rikka.shizuku.ShizukuProvider"

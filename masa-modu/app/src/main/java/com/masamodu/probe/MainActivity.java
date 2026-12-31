@@ -40,8 +40,7 @@ public class MainActivity extends Activity {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setFitsSystemWindows(true);
-        button(root, "MASAÜSTÜNÜ AÇ", () ->
-                startActivity(new Intent(this, DesktopActivity.class)));
+        button(root, "MASAÜSTÜNÜ AÇ", this::openDesktop);
         button(root, "1. Shizuku'ya bağlan", this::connect);
         button(root, "2. Masaüstü ayarlarını aç", () -> run(this::enableFlags));
         button(root, "3. Güvenilir sanal ekranda pencere aç", () -> run(() ->
@@ -115,6 +114,16 @@ public class MainActivity extends Activity {
                 say("HATA: " + e + (e.getCause() != null ? "\n" + e.getCause() : ""));
             }
         });
+    }
+
+    /** Opens the desktop full screen, even when this screen is in a floating window. */
+    private void openDesktop() {
+        if (!ready) {
+            startActivity(new Intent(this, DesktopActivity.class));
+            return;
+        }
+        run(() -> sh("am start --windowingMode 1 -f 0x10000000 -n "
+                + getPackageName() + "/.DesktopActivity"));
     }
 
     private interface Task {
